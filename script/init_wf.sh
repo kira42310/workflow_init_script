@@ -4,6 +4,8 @@ py_version="3.11"
 elapse="1:00:00"
 queue="q-IBM-S"
 group_name=
+shell=$(ps -p $$ -o comm=)
+arch=$(uname -m)
 
 while [ ! $# -eq 0 ]; do
   case "$1" in
@@ -55,9 +57,24 @@ fi
 echo "Initialize the workflow setup"
 
 echo "========================================"
-echo "Load Spack Python module"
-. /vol0004/apps/oss/spack/share/spack/setup-env.sh
-spack load /ogthatq # set py-uv
+# echo "Load Spack Python module"
+# . /vol0004/apps/oss/spack/share/spack/setup-env.sh
+# spack load /ogthatq # set py-uv
+echo "Check Python UV command"
+if ! command -v uv > /dev/null 2>&1; then
+  echo "UV does not exist. Installing UV!!!!"
+  uv_install.sh
+  echo "Load UV to the environment"
+  if [ -f $HOME/.${shell}rc ]; then
+    . $HOME/.${shell}rc
+  elif [ -f $HOME/.${shell}_profile ]; then
+    . $HOME/.${shell}_profile
+  else
+    . "$HOME/.uv/uv_${arch}/env"
+  fi
+else
+  echo "UV: existed"
+fi
 
 echo "========================================"
 echo "Create Virtual Environment for Server"
@@ -77,22 +94,27 @@ echo "Install Prefect Workflow, Integration, Wrapper, and PSI/J"
 . $(echo $activate_bin | tr -d '\r')
 uv pip install prefect --no-cache-dir
 uv pip install cloudpickle --no-cache-dir
-uv pip install psij-python --no-cache-dir
-uv pip install "git+https://github.com/kira42310/prefect-psij-integration" --no-cache-dir
-uv pip install "git+https://github.com/kira42310/psij_wrapper" --no-cache-dir
+# uv pip install psij-python --no-cache-dir
+# uv pip install "git+https://github.com/kira42310/prefect-psij-integration" --no-cache-dir
+# uv pip install "git+https://github.com/kira42310/psij_wrapper" --no-cache-dir
+uv pip install "git+https://github.com/kira42310/vPSIJ" --no-cache-dir
+uv pip install "git+https://github.com/kira42310/vPSIJ_updater" --no-cache-dir
+uv pip install "git+https://github.com/kira42310/prefect-vpsij-integration" --no-cahce-dir
+uv pip install "git+https://github.com/kira42310/vPSIJ_wrapper" --no-cache-dir
+vpsij-setup-template
 #unset VIRTUAL_ENV
-git clone https://github.com/kira42310/psij_pjsub_template.git
-( cd ./psij_pjsub_template && bash modify_psij.sh $(echo $python_bin | tr -d '\r') )
-rm -rf psij_pjsub_template
+# git clone https://github.com/kira42310/psij_pjsub_template.git
+# ( cd ./psij_pjsub_template && bash modify_psij.sh $(echo $python_bin | tr -d '\r') )
+# rm -rf psij_pjsub_template
 
-echo "========================================"
-echo "Execute the Python Envionment Setup on Fugaku"
-echo $py_version > python_version.tmp
-pjsub --no-check-directory -g $group_name -L "elapse=$elapse" -L "rscgrp=$queue" -L "node=1" -x PJM_LLIO_GFSCACHE=/vol0004:/vol0003:/vol0002 init_wf_fugaku.sh
-sleep 1
-pjstat
-echo "Please wait for the initilize Fugaku compute node to finished by checking with pjstat command"
-echo "To use the workflow, activate the Python virual environment in ${server_bin}/activate"
-echo "To install Python libraries, please use 'uv pip install <library_name>'"
+# echo "========================================"
+# echo "Execute the Python Envionment Setup on Fugaku"
+# echo $py_version > python_version.tmp
+# pjsub --no-check-directory -g $group_name -L "elapse=$elapse" -L "rscgrp=$queue" -L "node=1" -x PJM_LLIO_GFSCACHE=/vol0004:/vol0003:/vol0002 init_wf_fugaku.sh
+# sleep 1
+# pjstat
+# echo "Please wait for the initilize Fugaku compute node to finished by checking with pjstat command"
+# echo "To use the workflow, activate the Python virual environment in ${server_bin}/activate"
+# echo "To install Python libraries, please use 'uv pip install <library_name>'"
 
-echo "==================== Initilize Successful ===================="
+# echo "==================== Initilize Successful ===================="
