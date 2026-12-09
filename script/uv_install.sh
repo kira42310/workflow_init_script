@@ -17,11 +17,11 @@ fi
 curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=$dir sh
 
 if [ -f $rc_file ]; then
+  echo "Modify the $rc_file"
   if grep -q ". $env_file" $rc_file; then
     sed -i "\|. ${env_file}|d" $rc_file
   fi
   cat <<EOF >> $rc_file
-
 if [ \$(uname -m) = '$arch' ]; then
   . $env_file
 fi
@@ -30,11 +30,11 @@ EOF
 fi
 
 if [ -f $profile_file ]; then
+  echo "Modify the $profile_file"
   if grep -q ". $env_file" $profile_file; then
     sed -i "\|. ${env_file}|d" $profile_file
   fi
   cat <<EOF >> $profile_file
-
 if [ \$(uname -m) = '$arch' ]; then
   . $env_file
 fi
