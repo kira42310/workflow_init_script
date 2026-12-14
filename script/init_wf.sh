@@ -9,24 +9,24 @@ arch=$(uname -m)
 
 while [ ! $# -eq 0 ]; do
   case "$1" in
-    -g | --group_name)
-      if [ "$2" ]; then
-	group_name=$2
-	shift
-      else
-	echo "Please fill the group name"
-	exit 1
-      fi
-      ;;
-    -q | --queue)
-      if [ "$2" ]; then
-	queue=$2
-	shift
-      else
-	echo "Please fill the queue name"
-	exit 1
-      fi
-      ;;
+#    -g | --group_name)
+#      if [ "$2" ]; then
+#	group_name=$2
+#	shift
+#      else
+#	echo "Please fill the group name"
+#	exit 1
+#      fi
+#      ;;
+#    -q | --queue)
+#      if [ "$2" ]; then
+#	queue=$2
+#	shift
+#      else
+#	echo "Please fill the queue name"
+#	exit 1
+#      fi
+#      ;;
     --python_version)
       if [ "$2" ]; then
 	py_version=$2
@@ -36,23 +36,23 @@ while [ ! $# -eq 0 ]; do
 	exit 1
       fi
       ;;
-    --alloc_time)
-      if [ "$2" ]; then
-	elapse=$2
-	shift
-      else
-	 echo "Please fill the allocation time"
-	 exit 1
-      fi
-      ;;
+#    --alloc_time)
+#      if [ "$2" ]; then
+#	elapse=$2
+#	shift
+#      else
+#	 echo "Please fill the allocation time"
+#	 exit 1
+#      fi
+#      ;;
   esac
   shift
 done
 
-if [ -z $group_name ]; then
-  echo "Please provide the group name"
-  exit 1
-fi
+#if [ -z $group_name ]; then
+#  echo "Please provide the group name"
+#  exit 1
+#fi
 
 echo "Initialize the workflow setup"
 
@@ -63,7 +63,7 @@ echo "========================================"
 echo "Check Python UV command"
 if ! command -v uv > /dev/null 2>&1; then
   echo "UV does not exist. Installing UV!!!!"
-  uv_install.sh
+  bash uv_install.sh
   echo "Load UV to the environment"
   if [ -f $HOME/.${shell}rc ]; then
     . $HOME/.${shell}rc
@@ -72,6 +72,7 @@ if ! command -v uv > /dev/null 2>&1; then
   else
     . "$HOME/.uv/uv_${arch}/env"
   fi
+  echo "If you want to use UV with other shell, please modify the RC files or load the UV before using the system" 
 else
   echo "UV: existed"
 fi
@@ -99,7 +100,7 @@ uv pip install cloudpickle --no-cache-dir
 # uv pip install "git+https://github.com/kira42310/psij_wrapper" --no-cache-dir
 uv pip install "git+https://github.com/kira42310/vPSIJ" --no-cache-dir
 uv pip install "git+https://github.com/kira42310/vPSIJ_updater" --no-cache-dir
-uv pip install "git+https://github.com/kira42310/prefect-vpsij-integration" --no-cahce-dir
+uv pip install "git+https://github.com/kira42310/prefect-vpsij-integration" --no-cache-dir
 uv pip install "git+https://github.com/kira42310/vPSIJ_wrapper" --no-cache-dir
 vpsij-setup-template
 #unset VIRTUAL_ENV
