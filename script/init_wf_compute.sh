@@ -23,7 +23,7 @@ echo "Initialize the workflow setup on compute node"
 
 echo "========================================"
 echo "Install vPSIJ Updater with host Python"
-pip install "git+https://github.com/kira42310/vPSIJ_updater" --no-cache-dir
+pip install "git+https://github.com/kira42310/vPSIJ_updater" --no-cache-dir --force
 
 echo "========================================"
 echo "Check Python UV command"
@@ -55,7 +55,7 @@ echo "========================================"
 echo "Install environment for compute node"
 #export VIRTUAL_ENV=$compute_dir
 . $(echo $activate_bin | tr -d '\r' )
-#uv pip install cloudpickle --no-cache-dir
+uv pip install cloudpickle --no-cache-dir
 uv pip install "git+https://github.com/kira42310/vPSIJ_updater" --no-cache-dir
 
 echo "==================== Initilize Fugaku Successful ===================="
